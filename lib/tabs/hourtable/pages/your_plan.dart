@@ -31,13 +31,9 @@
 // Sie sollten eine Kopie der GNU General Public License zusammen mit
 // kepler_app erhalten haben. Wenn nicht, siehe <https://www.gnu.org/licenses/>.
 
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:home_widget/home_widget.dart';
-import 'package:intl/intl.dart';
+import 'package:kepler_app/libs/plan_widgets.dart';
 import 'package:kepler_app/libs/preferences.dart';
 import 'package:kepler_app/libs/state.dart';
 import 'package:kepler_app/main.dart';
@@ -45,7 +41,6 @@ import 'package:kepler_app/rainbow.dart';
 import 'package:kepler_app/tabs/hourtable/ht_data.dart';
 import 'package:kepler_app/tabs/hourtable/ht_intro.dart';
 import 'package:kepler_app/tabs/hourtable/pages/plan_display.dart';
-import 'package:kepler_app/tabs/hourtable/widget_data.dart';
 import 'package:provider/provider.dart';
 
 /// zwei Keys, da Bearbeiten des Planes Zugriff auf den State der Seite selbst benötigt
@@ -62,7 +57,7 @@ class YourPlanPage extends StatefulWidget {
   State<YourPlanPage> createState() => YourPlanPageState();
 }
 
-class YourPlanPageState extends State<YourPlanPage> with WidgetsBindingObserver {
+class YourPlanPageState extends State<YourPlanPage> {
   /// gerade ausgewählter Plan, bestehend aus ( id, Klassenname/Lehrerkürzel )
   /// wenn id = 0 -> primärer Plan, sonst stdata.altSelectedClassNames[id - 1]
   /// 
@@ -156,11 +151,7 @@ class YourPlanPageState extends State<YourPlanPage> with WidgetsBindingObserver 
                                     TextButton(
                                       onPressed: () {
                                         stdata.removeAltSelection(selected.$1 - 1);
-                                        if (Platform.isIOS) {
-                                          updateIOSWidgetDataAfterSelectionChange(context);
-                                        } else {
-                                          stdata.updateWidgets(context.read<AppState>().userType == UserType.teacher);
-                                        }
+                                        updatePlanWidgetsFrom(context, selectionChanged: true);
                                         if (!context.mounted) return;
                                         setState(() {
                                           selected = (0, mainSelected);
@@ -241,78 +232,6 @@ class YourPlanPageState extends State<YourPlanPage> with WidgetsBindingObserver 
   }
 
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    super.didChangeAppLifecycleState(state);
-    /// auf iOS übernimmt das Zurückholen der App main.dart (_KeplerAppState) - sonst würden die
-    /// Widgets bei jedem Resume doppelt aktualisiert
-    if (state == AppLifecycleState.resumed && !Platform.isIOS) {
-      _loadWidgetData(context.read<AppState>().userType == UserType.teacher);
-    }
-  }
-
-  Future<bool> _loadWidgetData(bool teacher) async {
-    /// iOS: eigener Pfad in widget_data.dart (zusätzlich nächster Schultag, Start-/Endzeiten,
-    /// Uhr). Der Android-Pfad darunter ist unverändert.
-    if (Platform.isIOS) {
-      final stdata = context.read<StuPlanData>();
-      return updateIOSWidgetData(
-        stdata,
-        context.read<CredentialStore>(),
-        context.read<Preferences>(),
-        // dieselbe Regel wie beim Start, beim Zurückholen und im Hintergrund-Task (siehe
-        // iosWidgetTeacherMode) - `teacher` allein wäre bei UserType.nobody immer false
-        iosWidgetTeacherMode(context.read<AppState>().userType, stdata),
-      );
-    }
-    if (!Platform.isAndroid) return false;
-
-    final stdata = context.read<StuPlanData>();
-    final creds = context.read<CredentialStore>();
-    final plans = <List<dynamic>>[];
-    if (teacher) {
-      final (data, isOnline) = await IndiwareDataManager.getLeDataForDate(DateTime.now(), creds.vpHost!, creds.vpUser!, creds.vpPassword!);
-      if (data == null) return false;
-      plans.add([stdata.selectedTeacherName!]);
-      plans[0].addAll(
-        data.teachers
-          .firstWhere((c) => c.teacherCode == stdata.selectedTeacherName!)
-          .lessons
-          .map((l) => { "schoolHour": l.schoolHour, "subject": l.subjectCode, "rooms": l.roomCodes, "teacher": l.teacherCode, "info": l.infoText, "changed": { "subject": l.subjectChanged, "rooms": l.roomChanged, "teacher": l.teacherChanged } })
-      );
-    }
-    final names = teacher
-        ? stdata.altSelectedClassNames
-        : [stdata.selectedClassName, ...stdata.altSelectedClassNames];
-    if (names.isNotEmpty) {
-      final (data, isOnline) = await IndiwareDataManager.getKlDataForDate(DateTime.now(), creds.vpHost!, creds.vpUser!, creds.vpPassword!);
-      if (data == null) return false;
-      for (int i = 0; i < names.length; i++) {
-        final name = names[i];
-        plans.add([name!]);
-        final lessons = data.classes
-          .firstWhere((c) => c.className == name)
-          .lessons;
-        final hidden = (teacher || i >= 1) ? stdata.getAltHiddenCourseIDs(teacher ? i : i - 1) : stdata.hiddenCourseIDs;
-        plans[i + (teacher ? 1 : 0)].addAll(
-          lessons
-            .where((t) => !hidden.any((id) => t.subjectID == id))
-            .map((l) => { "schoolHour": l.schoolHour, "subject": l.subjectCode, "rooms": l.roomCodes, "teacher": l.teacherCode, "info": l.infoText, "changed": { "subject": l.subjectChanged, "rooms": l.roomChanged, "teacher": l.teacherChanged } })
-        );
-        if (lessons.any((l) => hidden.any((id) => id == l.subjectID)) && context.read<Preferences>().showLessonsHiddenInfo) {
-          plans[i + (teacher ? 1 : 0)].add({ "hidden": true });
-        }
-      }
-    }
-    final a = await HomeWidget.saveWidgetData("data", jsonEncode({
-      "date": DateFormat("dd-MM-yyyy").format(DateTime.now()),
-      "holiday": stdata.checkIfHoliday(DateTime.now()),
-      "plans": plans,
-    }));
-    final b = await stdata.updateWidgets(teacher);
-    return (a ?? false) && b;
-  }
-
-  @override
   void initState() {
     super.initState();
     final stdata = Provider.of<StuPlanData>(context, listen: false);
@@ -324,11 +243,9 @@ class YourPlanPageState extends State<YourPlanPage> with WidgetsBindingObserver 
       selected = (0, teacher ? stdata.selectedTeacherName! : stdata.selectedClassName!);
     }
     stdata.addListener(stdataListener);
-    _loadWidgetData(teacher);
-
-    /// für Android-Launcher-Widgets: damit in diesem Flutter-Widget bei jedem Öffnen der App, auch aus Letzte-Apps-Menü,
-    /// `didChangeAppLifecycleState` aufgerufen wird, um direkt die Widget-Daten zu aktualisieren
-    WidgetsBinding.instance.addObserver(this);
+    /// Widget-Daten beim Öffnen des Stundenplans auffrischen - beim Öffnen bzw. Zurückholen der App
+    /// übernimmt das main.dart (_KeplerAppState)
+    updatePlanWidgetsFrom(context);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final shBounds = context.read<StuPlanData>().guessSummerHolidayBounds();
@@ -366,7 +283,6 @@ class YourPlanPageState extends State<YourPlanPage> with WidgetsBindingObserver 
   void dispose() {
     // globalen Context verwenden, weil lokaler Context hier nicht mehr sicher verwendet werden kann
     Provider.of<StuPlanData>(globalScaffoldContext, listen: false).removeListener(stdataListener);
-    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 }

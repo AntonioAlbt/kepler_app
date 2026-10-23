@@ -32,7 +32,6 @@
 // kepler_app erhalten haben. Wenn nicht, siehe <https://www.gnu.org/licenses/>.
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:enough_serialization/enough_serialization.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,12 +40,12 @@ import 'package:kepler_app/colors.dart';
 import 'package:kepler_app/info_screen.dart';
 import 'package:kepler_app/introduction.dart';
 import 'package:kepler_app/libs/indiware.dart';
+import 'package:kepler_app/libs/plan_widgets.dart';
 import 'package:kepler_app/libs/state.dart';
 import 'package:kepler_app/main.dart';
 import 'package:kepler_app/navigation.dart';
 import 'package:kepler_app/tabs/home/home.dart';
 import 'package:kepler_app/tabs/hourtable/pages/free_rooms.dart';
-import 'package:kepler_app/tabs/hourtable/widget_data.dart';
 import 'package:provider/provider.dart';
 
 const prefsPrefKey = "user_preferences";
@@ -80,9 +79,9 @@ void showLoginScreenAgain({ bool clearData = true, bool closeable = true }) {
 
   if (clearData) {
     Provider.of<CredentialStore>(ctx, listen: false).clearData();
-    /// iOS: geteilte Pläne leeren, sonst zeigen Widgets und Uhr nach dem Abmelden weiter den
+    /// geteilte Pläne leeren, sonst zeigen Widgets (und Uhr) nach dem Abmelden weiter den
     /// Stundenplan (best-effort, wirft nie)
-    if (Platform.isIOS) clearIOSWidgetData();
+    clearPlanWidgets();
     // Provider.of<NewsCache>(ctx, listen: false).clearData();
     // Provider.of<StuPlanData>(ctx, listen: false).clearData();
     Provider.of<InternalState>(ctx, listen: false).introShown = false;
