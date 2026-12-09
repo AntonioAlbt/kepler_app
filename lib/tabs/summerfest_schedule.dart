@@ -1,5 +1,5 @@
 // kepler_app: app for pupils, teachers and parents of pupils of the JKG
-// Copyright (c) 2023-2025 Lukas Tanneberger, Antonio Albert
+// Copyright (c) 2025-2026 Lukas Tanneberger
 
 // This file is part of kepler_app.
 
