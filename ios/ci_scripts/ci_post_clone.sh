@@ -17,13 +17,12 @@ rm -f $HOME/flutter/engine/src/.gn
 flutter precache --ios
 
 # Install Flutter dependencies.
+# Erzeugt auch das Swift Package für die Plugins (ios/Flutter/ephemeral/Packages), das Xcode danach auflöst.
 flutter pub get
 
-# Install CocoaPods using Homebrew.
-HOMEBREW_NO_AUTO_UPDATE=1 # disable homebrew's automatic updates.
-brew install cocoapods
-
-# Install CocoaPods dependencies.
-cd ios && pod install # run `pod install` in the `ios` directory.
+# Package.resolved selbst erzeugen, da Xcode Cloud Pakete nicht automatisch auflöst
+# und die Datei nicht im Repository liegt.
+cd "$CI_PRIMARY_REPOSITORY_PATH/ios"
+xcodebuild -resolvePackageDependencies -workspace Runner.xcworkspace -scheme Runner
 
 exit 0

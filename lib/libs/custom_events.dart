@@ -1,10 +1,10 @@
 import 'dart:developer' show log;
 import 'dart:io';
 
-import 'package:datetime_picker_formfield_new/datetime_picker_formfield.dart';
 import 'package:enough_serialization/enough_serialization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
+import 'package:kepler_app/libs/date_time_field.dart';
 import 'package:kepler_app/libs/filesystem.dart';
 import 'package:kepler_app/libs/indiware.dart';
 import 'package:kepler_app/libs/logging.dart';
@@ -398,7 +398,6 @@ class _ManageEventSheetState extends State<ManageEventSheet> {
                   contentPadding: const EdgeInsets.only(bottom: 4, top: 4),
                   icon: Icon(Icons.calendar_today),
                 ),
-                resetIcon: null,
               ),
             ),
             if (event.date != null) ...[
@@ -509,7 +508,6 @@ class _ManageEventSheetState extends State<ManageEventSheet> {
                         enabledBorder: (timeError != null && showErrors) ? UnderlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.error)) : null,
                         focusedBorder: (timeError != null && showErrors) ? UnderlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.error)) : null,
                       ),
-                      resetIcon: null,
                     ),
                   ),
                   Text(" bis  "),
@@ -534,7 +532,6 @@ class _ManageEventSheetState extends State<ManageEventSheet> {
                         enabledBorder: (timeError != null && showErrors) ? UnderlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.error)) : null,
                         focusedBorder: (timeError != null && showErrors) ? UnderlineInputBorder(borderSide: BorderSide(color: Theme.of(context).colorScheme.error)) : null,
                       ),
-                      resetIcon: null,
                       onChanged: (time) {
                         event.endTime = time != null ? HMTime.fromDateTime(time) : null;
                         checkTimeError();
@@ -593,7 +590,6 @@ class _ManageEventSheetState extends State<ManageEventSheet> {
                   isDense: true,
                   contentPadding: EdgeInsets.zero,
                 ),
-                resetIcon: null,
                 onChanged: (time) {
                   event.notificationTime = time != null ? HMTime.fromDateTime(time) : null;
                 },

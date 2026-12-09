@@ -32,7 +32,7 @@
 // kepler_app erhalten haben. Wenn nicht, siehe <https://www.gnu.org/licenses/>.
 
 import 'package:enough_serialization/enough_serialization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:intl/intl.dart';
 import 'package:kepler_app/colors.dart';
@@ -40,7 +40,7 @@ import 'package:kepler_app/libs/preferences.dart';
 import 'package:kepler_app/rainbow.dart';
 import 'package:kepler_app/tabs/school/news_view.dart';
 import 'package:lazy_load_scrollview/lazy_load_scrollview.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:kepler_app/tabs/school/news_data.dart';
 import 'package:provider/provider.dart';
 

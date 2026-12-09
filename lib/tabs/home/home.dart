@@ -31,7 +31,7 @@
 // Sie sollten eine Kopie der GNU General Public License zusammen mit
 // kepler_app erhalten haben. Wenn nicht, siehe <https://www.gnu.org/licenses/>.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kepler_app/build_vars.dart';
 import 'package:kepler_app/libs/notifications.dart';
 import 'package:kepler_app/libs/preferences.dart';
@@ -48,7 +48,7 @@ import 'package:kepler_app/tabs/home/widgets/ls_tasks_home.dart';
 import 'package:kepler_app/tabs/home/widgets/news_home.dart';
 import 'package:kepler_app/tabs/home/widgets/stuplan_home.dart';
 import 'package:kepler_app/tabs/hourtable/ht_data.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:provider/provider.dart';
 
 /// Standard-Startseite der App, mit Liste von Infoblöcken ("Widgets") für alle wichtigen Bestandteile der App
@@ -199,10 +199,7 @@ Future<void> openReorderHomeWidgetDialog() => showDialog(context: globalScaffold
             Expanded(
               child: ReorderableListView(
                 shrinkWrap: true,
-                onReorder: (int oldIndex, int newIndex) {
-                  if (oldIndex < newIndex) {
-                    newIndex -= 1;
-                  }
+                onReorderItem: (int oldIndex, int newIndex) {
                   final l = prefs.homeScreenWidgetOrderList;
                   final old = l.removeAt(oldIndex);
                   l.insert(newIndex, old);

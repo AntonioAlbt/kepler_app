@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:kepler_app/libs/logging.dart';
@@ -370,7 +370,7 @@ class _LogUpDialogState extends State<LogUpDialog> {
     final res = await http.post(Uri.parse("https://$host/api/upload"), body: jsonEncode({
       "content": await widget.logFile.readAsString(),
       "app_ver": "${pi.version}+${pi.buildNumber}",
-      if (name != null) "name": name,
+      "name": ?name,
     }), headers: { "content-type": "application/json" });
     if (res.statusCode == 429) return "ratelimit";
     return jsonDecode(res.body)["token"];

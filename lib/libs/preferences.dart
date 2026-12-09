@@ -34,7 +34,7 @@
 import 'dart:convert';
 
 import 'package:enough_serialization/enough_serialization.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kepler_app/build_vars.dart';
 import 'package:kepler_app/colors.dart';
 import 'package:kepler_app/info_screen.dart';

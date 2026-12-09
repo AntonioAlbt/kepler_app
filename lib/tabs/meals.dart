@@ -33,8 +33,8 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
-import 'package:installed_apps/index.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:installed_apps/installed_apps.dart';
 import 'package:kepler_app/libs/snack.dart';
 import 'package:url_launcher/url_launcher.dart';
 

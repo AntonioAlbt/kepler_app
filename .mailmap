@@ -1,0 +1,6 @@
+# Ordnet verschiedene Git-Identitäten derselben Person einem einheitlichen Namen zu.
+# Wird von git log/blame/shortlog und von tool/update_copyright.py verwendet.
+Antonio Albert <148400502+AntonioAlbt@users.noreply.github.com>
+Lukas Tanneberger <142101905+lukitheflusspferd@users.noreply.github.com>
+Lukas Tanneberger <lt.a001@fretan.de>
+Lukas Tanneberger <lt.s1+GitHub@fretan.eu>

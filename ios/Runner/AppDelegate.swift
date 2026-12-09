@@ -2,14 +2,12 @@ import UIKit
 import Flutter
 import workmanager_apple
 
-@main // This replaces @UIApplicationMain
-@objc class AppDelegate: FlutterAppDelegate {
+@main
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    GeneratedPluginRegistrant.register(with: self)
-
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
         GeneratedPluginRegistrant.register(with: registry)
     }
@@ -18,10 +16,13 @@ import workmanager_apple
     UIApplication.shared.setMinimumBackgroundFetchInterval(TimeInterval(300*60))
 
     // For flutter_local_notifications
-    if #available(iOS 10.0, *) {
-      UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
-    }
+    UNUserNotificationCenter.current().delegate = self as? UNUserNotificationCenterDelegate
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  // Mit UIScene wird die Flutter-Engine erst von der Szene erstellt, daher werden die Plugins hier registriert.
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
 }

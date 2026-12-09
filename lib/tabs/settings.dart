@@ -32,9 +32,8 @@
 // kepler_app erhalten haben. Wenn nicht, siehe <https://www.gnu.org/licenses/>.
 
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:kepler_app/build_vars.dart';
 import 'package:kepler_app/colors.dart';
@@ -45,6 +44,7 @@ import 'package:kepler_app/libs/lernsax.dart';
 import 'package:kepler_app/libs/logging.dart';
 import 'package:kepler_app/libs/notifications.dart';
 import 'package:kepler_app/libs/preferences.dart';
+import 'package:kepler_app/libs/proxy_debug_page.dart';
 import 'package:kepler_app/libs/snack.dart';
 import 'package:kepler_app/libs/state.dart';
 import 'package:kepler_app/navigation.dart';
@@ -53,7 +53,7 @@ import 'package:kepler_app/tabs/home/home.dart';
 import 'package:kepler_app/tabs/hourtable/pages/free_rooms.dart';
 import 'package:kepler_app/tabs/hourtable/ht_data.dart';
 import 'package:kepler_app/tabs/hourtable/ht_intro.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:settings_ui/settings_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -547,6 +547,10 @@ Dabei kann man direkt aus der App die Aufzeichnungen hochladen.\nFür LogUp gelt
                       ],
                     ));
                   },
+                ),
+                if (kDebugFeatures) SettingsTile.navigation(
+                  title: Text("Proxy testen"),
+                  onPressed: (ctx) => Navigator.push(ctx, MaterialPageRoute(builder: (_) => const ProxyDebugPage())),
                 ),
                 if (kDebugFeatures) SettingsTile.navigation(
                   title: Text("Clear StuPlanData"),
@@ -1138,12 +1142,12 @@ Future<String> pickAndLoadPrefsFile(BuildContext context) async {
   final prefs = Provider.of<Preferences>(context, listen: false);
   final sie = prefs.preferredPronoun == Pronoun.sie;
   /// Datei-Auswahldialog
-  FilePickerResult? result = await FilePicker.platform.pickFiles();
+  final file = await FilePicker.pickFile();
   /// Prüft, ob eine Datei ausgewählt wurde
-  if (result != null) {
-    File file = File(result.files.single.path!);
+  if (file != null) {
     try {
-      var importJsonText = (await file.readAsString());
+      /// über die Bytes lesen, da auf Android nicht immer ein Dateipfad verfügbar ist
+      var importJsonText = utf8.decode(await file.readAsBytes());
       var importJson = jsonDecode(importJsonText);
       if (importJson['prefs_version'] != prefsVersion) {
         if (context.mounted) {

@@ -33,7 +33,7 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kepler_app/libs/preferences.dart';
 import 'package:kepler_app/libs/widgets.dart';
 import 'package:kepler_app/tabs/about.dart';
