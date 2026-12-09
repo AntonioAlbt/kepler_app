@@ -185,9 +185,10 @@ class _MailDetailPageState extends State<MailDetailPage> {
                   ),
                   if (isDraftMail) ElevatedButton.icon(
                     onPressed: () {
+                      final navigator = Navigator.of(context);
+                      final preselectedAccount = _preselectedAccount();
                       Provider.of<AppState>(context, listen: false).clearInfoScreen();
-                      Navigator.push(
-                        context,
+                      navigator.push(
                         MaterialPageRoute(
                           builder: (ctx) => MailWritePage(
                             to: mailData!.to.map((to) => to.address).toList(),
@@ -197,7 +198,7 @@ class _MailDetailPageState extends State<MailDetailPage> {
                             /// -> `draftToDelete` mit Referenz
                             reference: mailData!,
                             referenceMode: LSMWPReferenceMode.draftToDelete,                            
-                            preselectedAccount: Provider.of<CredentialStore>(context, listen: false).alternativeLSLogins.indexWhere((l) => l == widget.login) + 1,
+                            preselectedAccount: preselectedAccount,
                           ),
                         ),
                       );
@@ -210,9 +211,10 @@ class _MailDetailPageState extends State<MailDetailPage> {
                     child: ElevatedButton.icon(
                       onPressed: () {
                         if (mailData == null) return;
+                        final navigator = Navigator.of(context);
+                        final preselectedAccount = _preselectedAccount();
                         Provider.of<AppState>(context, listen: false).clearInfoScreen();
-                        Navigator.push(
-                          context,
+                        navigator.push(
                           MaterialPageRoute(
                             builder: (ctx) => MailWritePage(
                               subject: "Re: ${mailData!.subject}",
@@ -221,7 +223,7 @@ class _MailDetailPageState extends State<MailDetailPage> {
                               reference: mailData,
                               referenceMode: LSMWPReferenceMode.answered,
                               to: mailData!.from.map((m) => m.address).toList(),
-                              preselectedAccount: Provider.of<CredentialStore>(context, listen: false).alternativeLSLogins.indexWhere((l) => l == widget.login) + 1,
+                              preselectedAccount: preselectedAccount,
                             ),
                           ),
                         );
@@ -302,6 +304,11 @@ class _MailDetailPageState extends State<MailDetailPage> {
       ),
     );
   }
+
+  /// muss vor `clearInfoScreen()` abgefragt werden, da danach `context` nicht mehr gültig ist
+  /// (der Builder der neuen Route läuft erst später und auch bei jedem Rebuild)
+  int _preselectedAccount() =>
+    Provider.of<CredentialStore>(context, listen: false).alternativeLSLogins.indexWhere((l) => l == widget.login) + 1;
 
   @override
   void initState() {
