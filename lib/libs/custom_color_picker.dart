@@ -1,5 +1,5 @@
 // kepler_app: app for pupils, teachers and parents of pupils of the JKG
-// Copyright (c) 2023-2025 Antonio Albert
+// Copyright (c) 2023-2026 Antonio Albert
 
 // This file is part of kepler_app.
 
@@ -34,7 +34,7 @@
 // The contents of this file are derived from contents of the flutter_colorpicker
 // package, which is licensed under the MIT License.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 
 /// Wie der Kommentar unter der Lizenzinfo sagt, ist dieses Widget eine modifizierte Version
@@ -138,15 +138,11 @@ class _CustomHueRingPickerState extends State<CustomHueRingPicker> {
                 Flexible(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(0, 5, 0, 0),
-                    child: ColorPickerInput(
-                      currentHsvColor.toColor(),
-                      (Color color) {
-                        setState(() => currentHsvColor = HSVColor.fromColor(color));
-                        widget.onColorChanged(currentHsvColor.toColor());
-                      },
+                    /// ColorPickerInput durch eigene Anzeige ersetzt, da es noch Widgets aus
+                    /// package:flutter/material.dart nutzt (direkte Eingabe war sowieso deaktiviert)
+                    child: _HexColorDisplay(
+                      color: currentHsvColor.toColor(),
                       enableAlpha: widget.enableAlpha,
-                      embeddedText: true,
-                      disable: true, /// direkte Eingabe eines Farbcodes deaktiviert
                     ),
                   ),
                 ),
@@ -209,5 +205,55 @@ class _CustomHueRingPickerState extends State<CustomHueRingPicker> {
         ],
       );
     }
+  }
+}
+
+/// zeigt den Hex-Code einer Farbe in einem deaktivierten Textfeld an (wie ColorPickerInput mit `disable: true`)
+class _HexColorDisplay extends StatefulWidget {
+  final Color color;
+  final bool enableAlpha;
+
+  const _HexColorDisplay({required this.color, required this.enableAlpha});
+
+  @override
+  State<_HexColorDisplay> createState() => _HexColorDisplayState();
+}
+
+class _HexColorDisplayState extends State<_HexColorDisplay> {
+  final _controller = TextEditingController();
+
+  String _hex() {
+    final argb = widget.color.toARGB32();
+    String part(int shift) => ((argb >> shift) & 0xFF).toRadixString(16).toUpperCase().padLeft(2, "0");
+    return "#${part(16)}${part(8)}${part(0)}${widget.enableAlpha ? part(24) : ""}";
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _controller.text = _hex();
+    return Padding(
+      padding: const EdgeInsets.only(top: 5.0),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        const SizedBox(width: 10),
+        SizedBox(
+          width: (Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) * 10,
+          child: TextField(
+            enabled: false,
+            controller: _controller,
+            decoration: const InputDecoration(
+              isDense: true,
+              label: Text("Hex"),
+              contentPadding: EdgeInsets.symmetric(vertical: 5),
+            ),
+          ),
+        ),
+      ]),
+    );
   }
 }

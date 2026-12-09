@@ -1,5 +1,5 @@
 // kepler_app: app for pupils, teachers and parents of pupils of the JKG
-// Copyright (c) 2023-2025 Lukas Tanneberger, Antonio Albert
+// Copyright (c) 2025-2026 Lukas Tanneberger
 
 // This file is part of kepler_app.
 
@@ -33,7 +33,7 @@
 
 import 'dart:core';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:kepler_app/libs/dynamic_data.dart';
 
 import 'package:kepler_app/libs/logging.dart';

@@ -1,7 +1,7 @@
 package de.keplerchemnitz.kepler_app.widgets
 
-import HomeWidgetGlanceState
-import HomeWidgetGlanceStateDefinition
+import es.antonborri.home_widget.HomeWidgetGlanceState
+import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import android.content.Context
 import android.content.Intent
 import android.util.Log

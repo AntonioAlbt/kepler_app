@@ -1,7 +1,7 @@
 import 'dart:math' show log;
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_breadcrumb/flutter_breadcrumb.dart';
 import 'package:intl/intl.dart';
 import 'package:kepler_app/libs/lernsax.dart' as lernsax;
@@ -10,7 +10,7 @@ import 'package:kepler_app/libs/snack.dart';
 import 'package:kepler_app/tabs/lernsax/ls_data.dart';
 import 'package:kepler_app/tabs/lernsax/pages/notifs_page.dart';
 import 'package:kepler_app/tabs/pendel.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -397,17 +397,19 @@ class LSFilesPageState extends State<LSFilesPage> {
             FloatingActionButton(
               child: Icon(Icons.upload),
               onPressed: () async {
-                final res = await FilePicker.platform.pickFiles(withData: true);
-                if (res == null || res.files.isEmpty) return;
-                final data = res.files[0].bytes;
-                if (data == null) return;
+                final file = await FilePicker.pickFile();
+                if (file == null) return;
                 /// nur Dateien unter 25 MB können hochgeladen werden
+                /// (Größe wenn möglich vor dem Einlesen prüfen, damit große Dateien nicht komplett geladen werden)
+                final knownLength = file.lengthSync() ?? await file.length();
+                if (knownLength != null && knownLength > 1024*1024*25) return showSnackBar(text: "Diese Datei ist zu groß (max. 25 MB).");
+                final data = await file.readAsBytes();
                 if (data.lengthInBytes > 1024*1024*25) return showSnackBar(text: "Diese Datei ist zu groß (max. 25 MB).");
-                showSnackBar(text: "\"${res.files[0].name}\" wird hochgeladen...", duration: const Duration(seconds: 30));
-                final (online, success) = await lernsax.addFile(widget.login, widget.token, data: data, name: res.files[0].name, folderId: _folderId, fileLogin: _login ?? widget.login);
+                showSnackBar(text: "\"${file.name}\" wird hochgeladen...", duration: const Duration(seconds: 30));
+                final (online, success) = await lernsax.addFile(widget.login, widget.token, data: data, name: file.name, folderId: _folderId, fileLogin: _login ?? widget.login);
                 if (!online) return showSnackBar(text: "Fehler bei der Verbindung zu LernSax.");
                 if (success) {
-                  showSnackBar(text: "${res.files[0].name} erfolgreich hochgeladen.", clear: true);
+                  showSnackBar(text: "${file.name} erfolgreich hochgeladen.", clear: true);
                   refreshData();
                 } else {
                   showSnackBar(text: "Fehler beim Hochladen der Datei.", clear: true, error: true);

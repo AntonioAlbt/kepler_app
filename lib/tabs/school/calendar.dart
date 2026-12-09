@@ -1,5 +1,5 @@
 // kepler_app: app for pupils, teachers and parents of pupils of the JKG
-// Copyright (c) 2023-2025 Antonio Albert
+// Copyright (c) 2024-2026 Antonio Albert
 
 // This file is part of kepler_app.
 
@@ -32,15 +32,15 @@
 // kepler_app erhalten haben. Wenn nicht, siehe <https://www.gnu.org/licenses/>.
 
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_html/flutter_html.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:intl/intl.dart';
 import 'package:kepler_app/colors.dart';
 import 'package:kepler_app/libs/snack.dart';
 import 'package:kepler_app/libs/state.dart';
 import 'package:kepler_app/tabs/home/home_widget.dart';
 import 'package:kepler_app/tabs/school/news_data.dart';
-import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
+import 'package:flutter_material_design_icons/flutter_material_design_icons.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -251,15 +251,16 @@ class _CalendarDateShowcaseState extends State<CalendarDateShowcase> {
                   children: entries.map((dt) => Column(
                     children: [
                       ListTile(
-                        title: Html(data: dt.title),
-                        subtitle: Html(
-                          data: dt.description,
-                          onLinkTap: (url, attributes, element) {
-                            if (url == null) return;
+                        title: HtmlWidget(dt.title),
+                        subtitle: HtmlWidget(
+                          dt.description,
+                          onTapUrl: (url) {
                             launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication).catchError((_) {
                               showSnackBar(text: "Fehler beim Öffnen.", duration: const Duration(seconds: 1));
                               return false;
                             });
+                            /// Link wurde hier behandelt, das Paket soll nichts weiter tun
+                            return true;
                           },
                         ),
                       ),

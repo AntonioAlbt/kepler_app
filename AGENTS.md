@@ -38,7 +38,6 @@ Gate any debug-only UI or behavior behind `kDebugFeatures`. Do not hard-code val
 - `lib/changelog.dart`: in-app "Neue Funktionen!" dialog entries
 - `android/app/src/main/kotlin/.../widgets/`: native Android home screen widget (fed through the `home_widget` package)
 - `ios/Runner/AppDelegate.swift`: iOS background fetch setup; `ios/ci_scripts/` is used by Xcode Cloud
-- `xmlbeispiele/`: example Indiware XML responses, useful as reference data
 - `lernsax_data/`: documentation and an example for the `Kepler-App-Daten.json` files that the app reads from LernSax
 - `metadata/`: F-Droid store metadata (maintainers only)
 

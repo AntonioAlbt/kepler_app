@@ -1,5 +1,5 @@
 // kepler_app: app for pupils, teachers and parents of pupils of the JKG
-// Copyright (c) 2023-2025 Antonio Albert
+// Copyright (c) 2023-2026 Antonio Albert
 
 // This file is part of kepler_app.
 
@@ -110,14 +110,14 @@ Map<String, dynamic> _call({required String method, Map<String, dynamic>? params
     {
       "jsonrpc": "2.0",
       "method": method,
-      if (params != null) "params": params,
-      if (id != null) "id": id,
+      "params": ?params,
+      "id": ?id,
     };
 
 /// focus-Aufruf-Objekt erstellen
 Map<String, dynamic> _focus(String object, { String? login }) => _call(method: "set_focus", params: {
   "object": object,
-  if (login != null) "login" : login,
+  "login" : ?login,
 });
 
 /// sha1-Hash von input erstellen
@@ -376,9 +376,9 @@ Future<(bool, String?)> getSingleUseLoginLink(String login, String token, { Stri
         id: 1,
         method: "get_url_for_autologin",
         params: {
-          if (targetUrlPath != null) "target_url_path": targetUrlPath,
-          if (targetLogin != null) "target_login": targetLogin,
-          if (targetObject != null) "target_object": targetObject,
+          "target_url_path": ?targetUrlPath,
+          "target_login": ?targetLogin,
+          "target_object": ?targetObject,
         },
       ),
     ]);
@@ -425,7 +425,7 @@ Future<(bool, List<LSNotification>?)> getNotifications(String login, String toke
         id: 1,
         method: "get_messages",
         params: {
-          if (startId != null) "start_id": startId,
+          "start_id": ?startId,
         }
       ),
     ]);
@@ -717,8 +717,8 @@ Future<(bool, List<LSMailListing>?)> getMailListings(String login, String token,
         method: "get_messages",
         params: {
           "folder_id": folderId,
-          if (offset != null) "offset": offset,
-          if (limit != null) "limit": limit,
+          "offset": ?offset,
+          "limit": ?limit,
         },
         id: 1,
       ),
@@ -1030,12 +1030,12 @@ Future<(bool, bool)> sendMail(
       _call(method: "send_mail", id: 1, params: {
         "subject": subject,
         "to": to.join(","),
-        if (text != null) "text": text,
+        "text": ?text,
         if (cc != null) "cc": cc.join(","),
         if (bcc != null) "bcc": bcc.join(","),
-        if (sessionFiles != null) "import_session_files": sessionFiles,
-        if (referenceMsgFolderId != null) "reference_folder_id": referenceMsgFolderId,
-        if (referenceMsgId != null) "reference_message_id": referenceMsgId,
+        "import_session_files": ?sessionFiles,
+        "reference_folder_id": ?referenceMsgFolderId,
+        "reference_message_id": ?referenceMsgId,
         if (referenceMode != null) "reference_mode": referenceMode.name,
       }),
     ]);
@@ -1073,10 +1073,10 @@ Future<(bool, bool)> saveDraft(
       _call(method: "save_draft", id: 1, params: {
         "subject": subject,
         "to": to.join(","),
-        if (bodyPlain != null) "body_plain": bodyPlain,
+        "body_plain": ?bodyPlain,
         if (cc != null) "cc": cc.join(","),
         if (bcc != null) "bcc": bcc.join(","),
-        if (sessionFiles != null) "import_session_files": sessionFiles,
+        "import_session_files": ?sessionFiles,
       }),
     ]);
     if (!online) return (false, false);
@@ -1199,8 +1199,8 @@ Future<(bool, List<LSFileListing>?)> listFiles(String login, String token, { req
           "recursive": 0,
           if (search != null) "search_option": "word_contains", // TODO: "phrase" statt word_contains probieren
           if (search != null) "search_scope": "meta_data",
-          if (search != null) "search": search,
-          if (folderId != null) "folder_id": folderId,
+          "search": ?search,
+          "folder_id": ?folderId,
         },
       ),
     ]);

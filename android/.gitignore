@@ -13,3 +13,5 @@ key.properties
 **/*.jks
 
 /app/.cxx
+
+/build/

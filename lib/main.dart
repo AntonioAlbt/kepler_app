@@ -1,5 +1,5 @@
 // kepler_app: app for pupils, teachers and parents of pupils of the JKG
-// Copyright (c) 2023-2025 Antonio Albert
+// Copyright (c) 2023-2026 Antonio Albert
 
 // This file is part of kepler_app.
 
@@ -36,7 +36,8 @@ import 'dart:math';
 
 import 'package:confetti/confetti.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_keyboard_size/flutter_keyboard_size.dart' show ScreenHeight;
 import 'package:flutter_system_proxy/flutter_system_proxy.dart';
 import 'package:home_widget/home_widget.dart';
@@ -68,6 +69,7 @@ import 'package:kepler_app/tabs/lernsax/pages/files_page.dart';
 import 'package:kepler_app/tabs/school/news_data.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:provider/provider.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:workmanager/workmanager.dart';
@@ -346,6 +348,7 @@ class KeplerApp extends StatefulWidget {
 
 /// Hauptwidget-State für die Kepler-App
 class _KeplerAppState extends State<KeplerApp> with WidgetsBindingObserver {
+  final _routeObserver = _RouteDepthObserver();
   UserType utype = UserType.nobody;
   bool isStuplanInvalid = false;
   bool isLernsaxInvalid = false;
@@ -657,6 +660,32 @@ class _KeplerAppState extends State<KeplerApp> with WidgetsBindingObserver {
           child: MaterialApp(
             title: "Kepler-App",
             home: home,
+            navigatorObservers: [_routeObserver],
+            builder: (context, child) => SkeletonizerConfig(
+              /// Skeletonizer nimmt sonst die Helligkeit des Systems, nicht die der App
+              data: SkeletonizerConfigData(brightness: Theme.of(context).brightness),
+              /// Theme und Lokalisierung für Pakete bereitstellen, die noch package:flutter/material.dart
+              /// nutzen (z.B. flutter_widget_from_html_core, flutter_linkify, flutter_breadcrumb, flutter_colorpicker)
+              // ignore: deprecated_member_use
+              child: MaterialUiCompatibilityBridge(
+                /// Android zeichnet Apps seit Android 15 immer bis unter die Navigationsleiste (Edge-to-Edge).
+                /// Damit dort keine Inhalte verschwinden, wird der untere und seitliche Rand für alle Seiten
+                /// freigehalten. Oben nicht, damit die AppBar weiterhin hinter der Statusleiste liegt.
+                /// Ausnahme: die News-Liste soll unter die Navigationsleiste scrollen (sie hält den Rand selbst frei)
+                child: ColoredBox(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: ListenableBuilder(
+                    listenable: Listenable.merge([_routeObserver.depth, _appState]),
+                    builder: (context, child) => SafeArea(
+                      top: false,
+                      bottom: !(_routeObserver.depth.value <= 1 && listEquals(_appState.selectedNavPageIDs, [NewsPageIDs.main, NewsPageIDs.news])),
+                      child: child!,
+                    ),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
             theme: ThemeData(
               useMaterial3: true,
               colorScheme: ColorScheme.fromSeed(
@@ -719,4 +748,27 @@ class _KeplerAppState extends State<KeplerApp> with WidgetsBindingObserver {
     deviceInDarkMode = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     super.didChangeDependencies();
   }
+}
+
+/// zählt die offenen Routen (Seiten, Dialoge, Bottom-Sheets), damit erkannt wird, ob gerade nur die Hauptseite offen ist
+class _RouteDepthObserver extends NavigatorObserver {
+  final depth = ValueNotifier(0);
+  int _depth = 0;
+
+  /// Navigator meldet Änderungen teils während des Builds -> Aktualisierung dann erst nach dem Frame
+  void _update(int change) {
+    _depth += change;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) => depth.value = _depth);
+    } else {
+      depth.value = _depth;
+    }
+  }
+
+  @override
+  void didPush(Route route, Route? previousRoute) => _update(1);
+  @override
+  void didPop(Route route, Route? previousRoute) => _update(-1);
+  @override
+  void didRemove(Route route, Route? previousRoute) => _update(-1);
 }

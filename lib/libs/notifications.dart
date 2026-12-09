@@ -1,5 +1,5 @@
 // kepler_app: app for pupils, teachers and parents of pupils of the JKG
-// Copyright (c) 2023-2025 Antonio Albert
+// Copyright (c) 2023-2026 Antonio Albert
 
 // This file is part of kepler_app.
 
@@ -113,7 +113,7 @@ Future<bool> checkNotificationPermission() async {
 void initializeNotifications() {
   try {
     tz.initializeTimeZones();
-    FlutterTimezone.getLocalTimezone().then((timeZone) => tz.setLocalLocation(tz.getLocation(timeZone)));
+    FlutterTimezone.getLocalTimezone().then((timeZone) => tz.setLocalLocation(tz.getLocation(timeZone.identifier)));
     _timezonesInitialised = true;
   } on tz.TimeZoneInitException catch (e, s) {
     _timezonesInitialised = false;
@@ -121,7 +121,7 @@ void initializeNotifications() {
   }
 
   flutterLocalNotificationsPlugin.initialize(
-    const InitializationSettings(
+    settings: const InitializationSettings(
       android: AndroidInitializationSettings("transparent_app_icon"),
       iOS: DarwinInitializationSettings(
         requestAlertPermission: false,
@@ -198,10 +198,10 @@ NotificationDetails eventNotificationDetails() => NotificationDetails(
 Future<void> sendNotification({required String title, required String body, required String notifKey, int? notifId}) async {
   if (notifKey != newsNotificationKey && notifKey != stuPlanNotificationKey) return;
   await flutterLocalNotificationsPlugin.show(
-    notifId ?? Random().nextInt(153000000),
-    title,
-    body,
-    (notifKey == newsNotificationKey) ? newsNotificationDetails(body) : stuPlanNotificationDetails(body),
+    id: notifId ?? Random().nextInt(153000000),
+    title: title,
+    body: body,
+    notificationDetails: (notifKey == newsNotificationKey) ? newsNotificationDetails(body) : stuPlanNotificationDetails(body),
     payload: notifKey,
   );
 }
@@ -216,11 +216,11 @@ Future<int?> scheduleNotification({required String title, required String body, 
   if (when.isBefore(DateTime.now())) return null;
   final nid = Random().nextInt(153000000);
   await flutterLocalNotificationsPlugin.zonedSchedule(
-    nid,
-    title,
-    body,
-    tz.TZDateTime.from(when, tz.local),
-    eventNotificationDetails(),
+    id: nid,
+    title: title,
+    body: body,
+    scheduledDate: tz.TZDateTime.from(when, tz.local),
+    notificationDetails: eventNotificationDetails(),
     androidScheduleMode: (await Permission.scheduleExactAlarm.isGranted) ? AndroidScheduleMode.alarmClock : AndroidScheduleMode.exactAllowWhileIdle,
     payload: notifKey,
   );
@@ -228,5 +228,5 @@ Future<int?> scheduleNotification({required String title, required String body, 
 }
 
 Future<void> cancelNotification(int id) {
-  return flutterLocalNotificationsPlugin.cancel(id);
+  return flutterLocalNotificationsPlugin.cancel(id: id);
 }
